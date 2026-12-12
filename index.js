@@ -9,7 +9,7 @@ const PHONE_NUMBER = "2250154872694" // BOT - Annu wala
 const OWNER_NUMBER = "224625303182" // JAY - Malik
 const GAURAV_NUMBER = "224610779778" // GAURAV - Dost
 const DANI_NUMBER = "923418220432" // DANI - Dost
-const API_KEY = "AQ.Ab8RN6J4czegN1XJzUKsqqbSOvw2YwvEnbSNHqOd0qPJWFd9Yg"
+const API_KEY = "AQ.Ab8RN6KRqykvMipJ0BxTefPR4fnVLw7EXwJxU7QwhJl2kP28_g"
 let botOn = true
 
 async function aiReply(question, senderNumber){
@@ -33,7 +33,7 @@ async function aiReply(question, senderNumber){
   Ab Annu banke jawab de:
   `
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`, {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }]}] })
