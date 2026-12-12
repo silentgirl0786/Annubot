@@ -9,7 +9,7 @@ const PHONE_NUMBER = "2250154872694" // BOT - Annu wala
 const OWNER_NUMBER = "224625303182" // JAY - Malik
 const GAURAV_NUMBER = "224610779778" // GAURAV - Dost
 const DANI_NUMBER = "923418220432" // DANI - Dost
-const API_KEY = "AQ.Ab8RN6KRqykvMipJ0BxTefPR4fnVLw7EXwJxU7QwhJl2kP28_g"
+const API_KEY = process.env.GEMINI_API_KEY
 let botOn = true
 
 async function aiReply(question, senderNumber){
