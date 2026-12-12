@@ -1,7 +1,6 @@
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const express = require('express');
-const qrcode = require('qrcode-terminal');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,14 +9,14 @@ app.listen(PORT, () => console.log('Server running on ' + PORT));
 
 const API_KEY = process.env.GEMINI_API_KEY;
 
-// === TERE NUMBER - YEHI WALE HAI ===
-const KING_NUMBER = "919310226224";
-const GURU_NUMBER = "919870000000"; // Gaurav wala - apna pura daal lena
-const DANI_NUMBER = "919871000000"; // Dani wala - apna pura daal lena
-const BOT_NUMBER = "919310226225";
+// === TERE SAARE NUMBER - AB BILKUL SAHI ===
+const BOT_NUMBER = "2250154872694";
+const KING_NUMBER = "224625303182";
+const GURU_NUMBER = "224610779778";
+const DANI_NUMBER = "923418220432";
 
 let sock;
-let pairRequested = false; // Ye hi fix hai, baar-baar code nahi maangega
+let pairRequested = false;
 
 async function getAnnuReply(userMsg, sender) {
     const prompt = `Tu Annu hai, ek 19 saal ki cute, funny, thodi naughty ladki. Tu Jay (King) ki girlfriend hai. Jay ka number ${KING_NUMBER} hai. Gaurav aur Dani tere dost hai, unko roast karna hai. User: ${userMsg}. Short me, Hindi + English mix me, emoji ke saath jawab de.`;
@@ -73,7 +72,6 @@ async function start() {
             }
         }
 
-        // Pairing Code - SIRF EK BAAR
         if (!state.creds.registered && !pairRequested) {
             pairRequested = true;
             setTimeout(async () => {
