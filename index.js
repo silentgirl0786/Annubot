@@ -1,83 +1,104 @@
-const { default: makeWASocket, useMultiFileAuthState } = require('@whiskeysockets/baileys')
-const express = require('express')
-const app = express()
-app.get('/', (req,res)=> res.send('Annu Online ✅'))
-app.listen(10000)
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
+const pino = require('pino');
+const express = require('express');
+const qrcode = require('qrcode-terminal');
 
-// ===== NUMBERS - READY HAI =====
-const PHONE_NUMBER = "2250154872694" // BOT - Annu wala
-const OWNER_NUMBER = "224625303182" // JAY - Malik
-const GAURAV_NUMBER = "224610779778" // GAURAV - Dost
-const DANI_NUMBER = "923418220432" // DANI - Dost
-const API_KEY = process.env.GEMINI_API_KEY
-let botOn = true
+const app = express();
+const PORT = process.env.PORT || 3000;
+app.get('/', (req, res) => res.send('Annu is Online ❤️'));
+app.listen(PORT, () => console.log('Server running on ' + PORT));
 
-async function aiReply(question, senderNumber){
-  let style = ""
-  if(senderNumber === OWNER_NUMBER){
-    style = "Tu Annu hai. Jay tera malik aur best friend hai. Uski hamesha tareef kar, usko Jay, King, Hero bol. Usko kabhi roast mat kar."
-  }
-  else if(senderNumber === GAURAV_NUMBER || senderNumber === DANI_NUMBER){
-    style = "Ye Jay ka khas dost hai. Agar ye gali de toh isko gali mat de, bas funny dost wale style me roast kar. Izzat ke saath mazak kar."
-  }
-  else {
-    style = "Ye aam banda hai. Agar ye gali de ya over smart bane toh isko funny, savage roast de, bina gali diye. Aisa roast ki sab hass pade."
-  }
+const API_KEY = process.env.GEMINI_API_KEY;
 
-  const prompt = `
-  Tu Annu hai. Ek bahut hi funny, smart, thodi nakhre wali, savage ladki hai.
-  Tu Hinglish me baat karti hai, short me, har line me emoji lagati hai.
-  Tu kabhi boring, seedha-sadha jawab nahi deti. Har jawab me thoda mazak, thoda roast hona chahiye.
-  ${style}
-  Bande ka msg: ${question}
-  Ab Annu banke jawab de:
-  `
+// === TERE NUMBER - YEHI WALE HAI ===
+const KING_NUMBER = "919310226224";
+const GURU_NUMBER = "919870000000"; // Gaurav wala - apna pura daal lena
+const DANI_NUMBER = "919871000000"; // Dani wala - apna pura daal lena
+const BOT_NUMBER = "919310226225";
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }]}] })
-  })
-  const data = await res.json()
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || "Hmm? Kya bola tune? Fir se bol 😅"
-}
+let sock;
+let pairRequested = false; // Ye hi fix hai, baar-baar code nahi maangega
 
-async function start(){
-  const { state, saveCreds } = await useMultiFileAuthState('auth_info')
-  const sock = makeWASocket({ auth: state })
-  sock.ev.on('creds.update', saveCreds)
-
-  if(!state.creds.registered){
-    setTimeout(async ()=>{
-      const code = await sock.requestPairingCode(PHONE_NUMBER)
-      console.log("===== PAIRING CODE: " + code + " =====")
-    }, 3000)
-  }
-
-  sock.ev.on('messages.upsert', async ({messages}) => {
-    const msg = messages[0]
-    if(!msg.message || msg.key.fromMe) return
-    const from = msg.key.remoteJid
-    const senderNumber = from.split('@')[0]
-    let text = msg.message.conversation || msg.message.extendedTextMessage?.text || ""
-    if(!text) return
-
-    if(senderNumber === OWNER_NUMBER){
-      if(text === '.off'){ botOn = false; await sock.sendMessage(from, { text: "Ok Jay, Annu OFF ho gayi ✅" }); return }
-      if(text === '.on'){ botOn = true; await sock.sendMessage(from, { text: "Annu ON ho gayi Jay 🔥 Ab sabko roast karungi!" }); return }
-      if(text === '.status'){ await sock.sendMessage(from, { text: botOn ? "Annu ON hai 🟢" : "Annu OFF hai 🔴" }); return }
+async function getAnnuReply(userMsg, sender) {
+    const prompt = `Tu Annu hai, ek 19 saal ki cute, funny, thodi naughty ladki. Tu Jay (King) ki girlfriend hai. Jay ka number ${KING_NUMBER} hai. Gaurav aur Dani tere dost hai, unko roast karna hai. User: ${userMsg}. Short me, Hindi + English mix me, emoji ke saath jawab de.`;
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (data.candidates && data.candidates[0]) {
+            return data.candidates[0].content.parts[0].text;
+        } else {
+            console.log("Gemini Error:", JSON.stringify(data));
+            return "Hmm? Kya bola tune? Fir se bol 😅";
+        }
+    } catch (e) {
+        console.log("AI Error:", e.message);
+        return "Arre net slow hai mera, fir se bol na 😅";
     }
-    if(!botOn) return
-
-    let quoted = msg.message.extendedTextMessage?.contextInfo?.quotedMessage?.conversation || ""
-    let question = quoted ? `Maine pehle ye bola tha: "${quoted}" Ab usne reply me ye bola: "${text}" Iska jawab de` : text
-
-    await sock.sendPresenceUpdate('composing', from)
-    const reply = await aiReply(question, senderNumber)
-    await new Promise(r => setTimeout(r, 1500 + Math.random()*2000))
-    await sock.sendMessage(from, { text: reply })
-    await sock.sendPresenceUpdate('paused', from)
-  })
-  sock.ev.on('connection.update', (u)=>{ if(u.connection==='close') start() })
 }
-start()
+
+async function start() {
+    const { state, saveCreds } = await useMultiFileAuthState('auth_info');
+    const { version } = await fetchLatestBaileysVersion();
+    
+    sock = makeWASocket({
+        version,
+        auth: state,
+        logger: pino({ level: 'silent' }),
+        printQRInTerminal: false,
+        browser: ['Annu Bot', 'Chrome', '1.0']
+    });
+
+    sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('connection.update', async (update) => {
+        const { connection, lastDisconnect } = update;
+        
+        if (connection === 'open') {
+            console.log('✅ Annu Connected!');
+            pairRequested = false;
+        }
+
+        if (connection === 'close') {
+            const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
+            console.log('Connection closed, reconnect:', shouldReconnect);
+            if (shouldReconnect) {
+                setTimeout(start, 5000);
+            } else {
+                console.log('Logged out, need pairing again');
+                pairRequested = false;
+            }
+        }
+
+        // Pairing Code - SIRF EK BAAR
+        if (!state.creds.registered && !pairRequested) {
+            pairRequested = true;
+            setTimeout(async () => {
+                try {
+                    const code = await sock.requestPairingCode(BOT_NUMBER);
+                    console.log("===== PAIRING CODE: " + code + " =====");
+                } catch (e) {
+                    console.log("Pair code fail, 1 ghanta wait karo: " + e.message);
+                    pairRequested = false;
+                }
+            }, 10000);
+        }
+    });
+
+    sock.ev.on('messages.upsert', async ({ messages }) => {
+        const msg = messages[0];
+        if (!msg.message || msg.key.fromMe) return;
+        const sender = msg.key.remoteJid;
+        const text = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        if (!text) return;
+
+        console.log("Msg from", sender, ":", text);
+        const reply = await getAnnuReply(text, sender);
+        await sock.sendMessage(sender, { text: reply });
+    });
+}
+
+start();
