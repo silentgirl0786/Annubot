@@ -80,7 +80,7 @@ async function start() {
                     console.log("===== PAIRING CODE: " + code + " =====");
                 } catch (e) {
                     console.log("Pair code fail, 1 ghanta wait karo: " + e.message);
-                    pairRequested = false;
+                    
                 }
             }, 10000);
         }
