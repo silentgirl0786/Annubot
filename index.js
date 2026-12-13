@@ -76,7 +76,7 @@ async function start() {
                 } catch (e) {
                     console.log("Pair code fail: " + e.message);
                 }
-            }, 10000);
+            }, 25000);
         }
     });
     sock.ev.on('messages.upsert', async ({ messages }) => {
