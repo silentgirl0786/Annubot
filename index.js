@@ -40,7 +40,7 @@ async function getAnnuReply(userMsg, sender) {
 }
 
 async function start() {
-    const { state, saveCreds } = await useMultiFileAuthState('auth_info');
+    const { state, saveCreds } = await useMultiFileAuthState('auth_info_new');
     const { version } = await fetchLatestBaileysVersion();
     
     sock = makeWASocket({
