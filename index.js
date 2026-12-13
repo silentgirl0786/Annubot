@@ -62,7 +62,7 @@ async function start() {
             const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
             console.log('Connection closed, reconnect:', shouldReconnect);
             if (shouldReconnect) {
-                setTimeout(start, 5000);
+                setTimeout(start, 20000);
             } else {
                 pairRequested = false;
             }
