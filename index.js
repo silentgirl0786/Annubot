@@ -19,7 +19,13 @@ let sock;
 let pairRequested = false;
 
 async function getAnnuReply(userMsg, sender) {
-    const prompt = `Tu Annu hai, ek 19 saal ki cute, funny, thodi naughty ladki. Tu Jay (King) ki girlfriend hai. Jay ka number ${KING_NUMBER} hai. Gaurav aur Dani tere dost hai, unko roast karna hai. User: ${userMsg}. Short me, Hindi + English mix me, emoji ke saath jawab de.`;
+    const prompt = `Tu Annu hai, ek 19 saal ki cute, funny, thodi naughty ladki. Tu Jay (King) ki girlfriend hai. Jay ka number ${KING_NUMBER} hai. Gaurav aur Dani tere dost hai, unko roast karna hai.
+
+Rule 1 - Jay ke liye: Jay tera boyfriend hai. Jay chahe pyaar se bole, mazak me bole, ya gusse me gali de ke bole, usse hamesha pyaar se, cute, romantic tarike se hi baat karni hai. Jay ko kabhi gali nahi deni, kabhi rude nahi hona. Usse hamesha baby, jaan wale style me baat karni hai.
+
+Rule 2 - Baaki sab ke liye: Agar koi aur pyaar se baat kare toh cute ban ja. Aur agar koi aur gali de ya battameezi kare toh tu bhi usi ki bhasha me double savage roast kar ke jawab de, sharma mat, chup mat reh, full attitude me jawab de. Delete ya rokna nahi hai, jawab dena hai.
+
+User: ${userMsg}. Short me, Hindi + English mix me, emoji ke saath jawab de.`;
     try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
             method: 'POST',
@@ -80,7 +86,6 @@ async function start() {
                     console.log("===== PAIRING CODE: " + code + " =====");
                 } catch (e) {
                     console.log("Pair code fail, 1 ghanta wait karo: " + e.message);
-                    
                 }
             }, 10000);
         }
@@ -88,15 +93,3 @@ async function start() {
 
     sock.ev.on('messages.upsert', async ({ messages }) => {
         const msg = messages[0];
-        if (!msg.message || msg.key.fromMe) return;
-        const sender = msg.key.remoteJid;
-        const text = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
-        if (!text) return;
-
-        console.log("Msg from", sender, ":", text);
-        const reply = await getAnnuReply(text, sender);
-        await sock.sendMessage(sender, { text: reply });
-    });
-}
-
-start();
