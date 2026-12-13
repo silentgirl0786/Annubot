@@ -10,7 +10,7 @@ app.listen(PORT, () => console.log('Server running on ' + PORT));
 const API_KEY = process.env.GEMINI_API_KEY;
 
 // === TERE SAARE NUMBER - AB BILKUL SAHI ===
-const BOT_NUMBER = "2250154872694";
+const BOT_NUMBER = "225544872694";
 const KING_NUMBER = "224625303182";
 const GURU_NUMBER = "224610779778";
 const DANI_NUMBER = "923418220432";
